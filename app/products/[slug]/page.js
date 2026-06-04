@@ -5,6 +5,7 @@ import Image from 'next/image';
 import { useParams, useRouter } from 'next/navigation';
 import toast from 'react-hot-toast';
 import { getProductBySlug } from '@/services/productService';
+import { getStaticProductBySlug } from '@/lib/staticCatalog';
 import { addToCart } from '@/services/cartService';
 import { formatPrice, getDisplayPrice } from '@/lib/format';
 import { getProductImages } from '@/lib/productImage';
@@ -27,7 +28,11 @@ export default function ProductDetailPage() {
         setProduct(r.data);
         setActiveImage(0);
       })
-      .catch(() => toast.error('Product not found'))
+      .catch(() => {
+        const fallback = getStaticProductBySlug(slug);
+        if (fallback) setProduct(fallback);
+        else toast.error('Product not found');
+      })
       .finally(() => setLoading(false));
   }, [slug]);
 

@@ -1,6 +1,7 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import { FiArrowRight, FiShield, FiTruck } from 'react-icons/fi';
+import { IMAGES } from '@/lib/images';
 
 export default function HeroSection() {
   return (
@@ -45,7 +46,7 @@ export default function HeroSection() {
             <div className="absolute -inset-4 rounded-3xl bg-primary/30 blur-3xl" />
             <div className="relative overflow-hidden rounded-3xl border border-white/10 shadow-2xl">
               <Image
-                src="https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?w=800"
+                src={IMAGES.hero}
                 alt="Mobile accessories"
                 width={600}
                 height={600}

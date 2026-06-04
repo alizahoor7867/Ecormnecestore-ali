@@ -8,6 +8,11 @@ import Testimonials from '@/components/home/Testimonials';
 import SectionHeader from '@/components/ui/SectionHeader';
 import { getFeaturedProducts, getLatestProducts } from '@/services/productService';
 import { getCategories } from '@/services/categoryService';
+import {
+  staticCategories,
+  staticFeatured,
+  staticLatest,
+} from '@/lib/staticCatalog';
 
 export default async function HomePage() {
   let featured = [];
@@ -20,12 +25,16 @@ export default async function HomePage() {
       getLatestProducts(),
       getCategories(),
     ]);
-    featured = f.data || [];
-    latest = l.data || [];
-    categories = c.data || [];
+    featured = f.data?.length ? f.data : [];
+    latest = l.data?.length ? l.data : [];
+    categories = c.data?.length ? c.data : [];
   } catch {
-    // API may be offline during build
+    // API offline — use static catalog with local images
   }
+
+  if (!categories.length) categories = staticCategories;
+  if (!featured.length) featured = staticFeatured;
+  if (!latest.length) latest = staticLatest;
 
   return (
     <>

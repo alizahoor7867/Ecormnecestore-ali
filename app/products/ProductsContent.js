@@ -5,6 +5,7 @@ import { useSearchParams } from 'next/navigation';
 import ProductCard from '@/components/products/ProductCard';
 import { getProducts } from '@/services/productService';
 import { getCategories } from '@/services/categoryService';
+import { staticAllProducts, staticCategories } from '@/lib/staticCatalog';
 
 export default function ProductsContent() {
   const searchParams = useSearchParams();
@@ -19,8 +20,30 @@ export default function ProductsContent() {
     search: searchParams.get('search') || '',
   });
 
+  const filterStatic = (list, params) => {
+    let out = [...list];
+    if (params.category) {
+      out = out.filter(
+        (p) => p.category?.slug === params.category || p.category === params.category
+      );
+    }
+    if (params.search) {
+      const q = params.search.toLowerCase();
+      out = out.filter((p) => p.name.toLowerCase().includes(q));
+    }
+    if (params.minPrice) {
+      out = out.filter((p) => (p.discountPrice || p.price) >= Number(params.minPrice));
+    }
+    if (params.maxPrice) {
+      out = out.filter((p) => (p.discountPrice || p.price) <= Number(params.maxPrice));
+    }
+    return out;
+  };
+
   useEffect(() => {
-    getCategories().then((r) => setCategories(r.data || []));
+    getCategories()
+      .then((r) => setCategories(r.data?.length ? r.data : staticCategories))
+      .catch(() => setCategories(staticCategories));
   }, []);
 
   useEffect(() => {
@@ -29,7 +52,11 @@ export default function ProductsContent() {
       Object.entries(filters).filter(([, v]) => v)
     );
     getProducts(params)
-      .then((r) => setProducts(r.data || []))
+      .then((r) => {
+        const list = r.data?.length ? r.data : staticAllProducts;
+        setProducts(filterStatic(list, params));
+      })
+      .catch(() => setProducts(filterStatic(staticAllProducts, params)))
       .finally(() => setLoading(false));
   }, [filters]);
 

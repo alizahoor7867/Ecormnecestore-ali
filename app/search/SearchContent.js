@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 import ProductCard from '@/components/products/ProductCard';
 import { getProducts } from '@/services/productService';
+import { staticAllProducts } from '@/lib/staticCatalog';
 
 export default function SearchContent() {
   const searchParams = useSearchParams();
@@ -11,9 +12,20 @@ export default function SearchContent() {
   const [products, setProducts] = useState([]);
 
   useEffect(() => {
-    if (q) {
-      getProducts({ search: q }).then((r) => setProducts(r.data || []));
+    if (!q) {
+      setProducts([]);
+      return;
     }
+    const qLower = q.toLowerCase();
+    const local = staticAllProducts.filter((p) =>
+      p.name.toLowerCase().includes(qLower)
+    );
+    setProducts(local);
+    getProducts({ search: q })
+      .then((r) => {
+        if (r.data?.length) setProducts(r.data);
+      })
+      .catch(() => {});
   }, [q]);
 
   return (
